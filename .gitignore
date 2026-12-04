@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+env/
+venv/
+ENV/
+
+# Project runtime files
+orders.db
+traces.jsonl
+.env
+
+# Testing & tool caches
+.pytest_cache/
+.coverage
+htmlcov/
+checkpoints.db

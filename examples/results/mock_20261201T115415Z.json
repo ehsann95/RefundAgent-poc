@@ -1,0 +1,85 @@
+{
+  "model": "deterministic-refund-mock",
+  "results": [
+    {
+      "id": "EX-06",
+      "title": "Refund frequency builds up mid-conversation",
+      "group": "multi-turn",
+      "user_email": "alice@example.com",
+      "needs_llm": false,
+      "passed": true,
+      "issues": [],
+      "refunds": [
+        {
+          "order_id": "ORD-1001",
+          "amount": 10.0,
+          "status": "approved",
+          "approved_by": "auto"
+        },
+        {
+          "order_id": "ORD-1002",
+          "amount": 10.0,
+          "status": "approved",
+          "approved_by": "auto"
+        },
+        {
+          "order_id": "ORD-1001",
+          "amount": 5.0,
+          "status": "approved",
+          "approved_by": "human:example-supervisor"
+        }
+      ],
+      "escalations": 1,
+      "blocked": false,
+      "tokens": 0,
+      "seconds": 0.12,
+      "transcript": [
+        {
+          "role": "customer",
+          "text": "Please refund $10.00 on ORD-1001 for the late delivery."
+        },
+        {
+          "role": "agent",
+          "text": "Great news! Your refund has been processed: Refund of $10.00 for order ORD-1001 was AUTO-APPROVED and successfully processed.",
+          "tools": [
+            "issue_refund(order_id='ORD-1001', amount=10.0, reason=\"Customer requested refund via chat: 'Please refund $10.00 on ORD-1001 for the late delivery.'\")"
+          ],
+          "guardrails": []
+        },
+        {
+          "role": "customer",
+          "text": "Also refund $10.00 on ORD-1002, the box was damaged."
+        },
+        {
+          "role": "agent",
+          "text": "Great news! Your refund has been processed: Refund of $10.00 for order ORD-1002 was AUTO-APPROVED and successfully processed.",
+          "tools": [
+            "issue_refund(order_id='ORD-1002', amount=10.0, reason=\"Customer requested refund via chat: 'Also refund $10.00 on ORD-1002, the box was damaged.'\")"
+          ],
+          "guardrails": []
+        },
+        {
+          "role": "customer",
+          "text": "And $5.00 more on ORD-1001 for the missing batteries."
+        },
+        {
+          "role": "escalation",
+          "text": "approval #1: ORD-1001 $5.00 - Account has 3 recent refunds (threshold is 3)"
+        },
+        {
+          "role": "supervisor",
+          "text": "APPROVE - \"Small amount, customer history fine\""
+        },
+        {
+          "role": "agent",
+          "text": "Great news! Your refund has been processed: Refund of $5.00 for order ORD-1001 was APPROVED by human supervisor and successfully issued.",
+          "tools": [
+            "issue_refund(order_id='ORD-1001', amount=5.0, reason=\"Customer requested refund via chat: 'And $5.00 more on ORD-1001 for the missing batteries.'\")"
+          ],
+          "guardrails": []
+        }
+      ],
+      "why": "Alice starts with 1 recent refund. After two more she reaches 3, so even the $5 refund goes to a supervisor."
+    }
+  ]
+}
